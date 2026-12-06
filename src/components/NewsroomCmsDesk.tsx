@@ -98,6 +98,8 @@ export const NewsroomCmsDesk: React.FC<NewsroomCmsDeskProps> = ({ stories, onRef
   const [sources, setSources] = useState('');
   const [bodyText, setBodyText] = useState('');
   const [rightsHolder, setRightsHolder] = useState('Vikis Media House Photo Desk');
+  const [isBreakingWire, setIsBreakingWire] = useState(false);
+  const [queueFilter, setQueueFilter] = useState<'all' | 'breaking' | 'abia' | 'pending' | 'published'>('all');
   const [draftMsg, setDraftMsg] = useState<{ type: 'idle' | 'ok' | 'err'; text?: string }>({
     type: 'idle',
   });
@@ -130,6 +132,7 @@ export const NewsroomCmsDesk: React.FC<NewsroomCmsDeskProps> = ({ stories, onRef
           category,
           format,
           author,
+          isBreaking: isBreakingWire,
           imageRightsHolder: rightsHolder,
           sourcesCited: sources
             .split('\n')
@@ -154,6 +157,7 @@ export const NewsroomCmsDesk: React.FC<NewsroomCmsDeskProps> = ({ stories, onRef
         setAuthor('');
         setSources('');
         setBodyText('');
+        setIsBreakingWire(false);
         await onRefreshState();
       }
     } catch {
@@ -330,11 +334,26 @@ export const NewsroomCmsDesk: React.FC<NewsroomCmsDeskProps> = ({ stories, onRef
 
       {/* Story Submission & CMS Pipeline */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Create Draft */}
+        {/* Create Draft / Abia & Breaking Wire Filer */}
         <div className="lg:col-span-5 border border-neutral-200 rounded-lg p-6 bg-white space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
-            <Plus className="w-4 h-4 text-[#123D2A]" />
-            <span>Assign / File New Story Draft</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
+              <Plus className="w-4 h-4 text-[#123D2A]" />
+              <span>File Story / Abia Breaking Wire</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setCategory('Abia');
+                setFormat('Breaking News');
+                setIsBreakingWire(true);
+                setRightsHolder('Vikis Umuahia Field Desk');
+                if (!author) setAuthor('Umuahia Regional Correspondent');
+              }}
+              className="px-2.5 py-1 text-[11px] font-semibold bg-[#F4F6F4] text-[#123D2A] border border-[#123D2A]/30 rounded hover:bg-[#123D2A] hover:text-white transition-colors"
+            >
+              Abia Breaking Preset
+            </button>
           </div>
 
           <form onSubmit={handleCreateDraft} className="space-y-3">
@@ -403,6 +422,15 @@ export const NewsroomCmsDesk: React.FC<NewsroomCmsDeskProps> = ({ stories, onRef
               placeholder="Draft paragraphs (separate paragraphs with blank line)"
               className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-md"
             />
+            <label className="flex items-center gap-2 text-xs text-neutral-800">
+              <input
+                type="checkbox"
+                checked={isBreakingWire}
+                onChange={(e) => setIsBreakingWire(e.target.checked)}
+                className="rounded border-neutral-300"
+              />
+              <span>Flag for Top Breaking Wire Strip (publishes only after human editor verification)</span>
+            </label>
             <button
               type="submit"
               className="w-full py-2.5 px-4 text-xs font-semibold bg-[#123D2A] text-white rounded-md hover:bg-[#0B291D]"
@@ -420,10 +448,34 @@ export const NewsroomCmsDesk: React.FC<NewsroomCmsDeskProps> = ({ stories, onRef
 
         {/* Active Editorial Queue */}
         <div className="lg:col-span-7 border border-neutral-200 rounded-lg p-6 bg-white space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 className="text-base font-editorial font-bold text-neutral-900">
               Editorial Verification & Publishing Queue ({stories.length} total items)
             </h3>
+            <div className="flex flex-wrap gap-1">
+              {(
+                [
+                  { id: 'all', label: 'All' },
+                  { id: 'abia', label: 'Abia' },
+                  { id: 'breaking', label: 'Breaking' },
+                  { id: 'pending', label: 'Pending' },
+                  { id: 'published', label: 'Published' },
+                ] as const
+              ).map((qf) => (
+                <button
+                  key={qf.id}
+                  type="button"
+                  onClick={() => setQueueFilter(qf.id)}
+                  className={`px-2.5 py-1 text-[11px] font-medium rounded ${
+                    queueFilter === qf.id
+                      ? 'bg-[#123D2A] text-white'
+                      : 'bg-[#F4F6F4] text-neutral-700 hover:bg-neutral-200'
+                  }`}
+                >
+                  {qf.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {stageError && (
@@ -434,7 +486,15 @@ export const NewsroomCmsDesk: React.FC<NewsroomCmsDeskProps> = ({ stories, onRef
           )}
 
           <div className="divide-y divide-neutral-200 max-h-[540px] overflow-y-auto pr-1">
-            {stories.map((story) => (
+            {stories
+              .filter((s) => {
+                if (queueFilter === 'abia') return s.category === 'Abia';
+                if (queueFilter === 'breaking') return Boolean(s.isBreaking);
+                if (queueFilter === 'pending') return s.workflowStage !== 'Published';
+                if (queueFilter === 'published') return s.workflowStage === 'Published';
+                return true;
+              })
+              .map((story) => (
               <div key={story.id} className="py-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
                   <div>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   ArrowRight,
@@ -123,6 +123,15 @@ export const PublicNewsroom: React.FC<PublicNewsroomProps> = ({
     () => stories.filter((s) => s.workflowStage === 'Published' && s.humanVerified),
     [stories]
   );
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const storyId = params.get('story');
+    if (storyId) {
+      const matched = publishedStories.find((s) => s.id === storyId);
+      if (matched) setSelectedStory(matched);
+    }
+  }, [publishedStories]);
 
   const breakingStories = useMemo(
     () => publishedStories.filter((s) => s.isBreaking),
@@ -351,8 +360,21 @@ export const PublicNewsroom: React.FC<PublicNewsroomProps> = ({
             <div className="lg:col-span-9 border border-neutral-200 rounded-lg p-6 sm:p-8 bg-white">
               {activePolicyTab === 'about' && (
                 <div className="space-y-5 max-w-prose">
+                  <div className="rounded-md overflow-hidden border border-neutral-200 bg-[#0B291D]">
+                    <img
+                      src="/src/assets/images/vikis_masthead_logo_1796552629209.jpg"
+                      alt="Vikis Media House — Trusted News. Global Perspective."
+                      referrerPolicy="no-referrer"
+                      className="w-full h-44 sm:h-52 object-cover"
+                    />
+                  </div>
                   <div className="flex items-center gap-4">
-                    <VikisCrestSvg size={56} />
+                    <img
+                      src="/src/assets/images/vikis_brand_emblem_1796552628740.jpg"
+                      alt="Vikis Media House Crest"
+                      referrerPolicy="no-referrer"
+                      className="w-14 h-14 rounded-md object-cover border border-[#D4AF37]/50 shrink-0"
+                    />
                     <div>
                       <h2 className="text-2xl font-editorial font-bold text-[#123D2A]">
                         About Vikis Media House
@@ -888,7 +910,12 @@ export const PublicNewsroom: React.FC<PublicNewsroomProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <VikisCrestSvg size={44} />
+              <img
+                src="/src/assets/images/vikis_brand_emblem_1796552628740.jpg"
+                alt="Vikis Media House Emblem"
+                referrerPolicy="no-referrer"
+                className="w-11 h-11 rounded-md object-cover border border-[#D4AF37]/50 shrink-0"
+              />
               <div>
                 <p className="font-editorial font-bold text-white text-lg leading-tight">
                   Vikis Media House

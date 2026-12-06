@@ -694,6 +694,32 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  // Origin-validated CORS for Cloudflare Pages (*.pages.dev) & configured APP_URL
+  app.use((req: Request, res: Response, next) => {
+    const origin = req.headers.origin;
+    const appOrigin =
+      process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
+        ? process.env.APP_URL.replace(/\/+$/, '')
+        : '';
+    const isAllowedCloudflare =
+      typeof origin === 'string' &&
+      /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:pages|workers)\.dev$/i.test(origin);
+    const isAllowedLocal =
+      typeof origin === 'string' && /^http:\/\/localhost(?::\d+)?$/i.test(origin);
+
+    if (origin && (origin === appOrigin || isAllowedCloudflare || isAllowedLocal)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   // Health
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true, service: 'Vikis Media House API', timestamp: new Date().toISOString() });
@@ -738,6 +764,123 @@ async function startServer() {
         sourcesCited: s.sourcesCited,
       })),
     });
+  });
+
+  const escapeXml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+
+  const resolvePublicBaseUrl = (req: Request): string => {
+    const forwardedHost = (req.get('x-forwarded-host') || '').split(',')[0].trim();
+    if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:pages|workers)\.dev$/i.test(forwardedHost)) {
+      return `https://${forwardedHost}`;
+    }
+    const envUrl = process.env.APP_URL;
+    if (envUrl && envUrl !== 'MY_APP_URL' && /^https?:\/\//i.test(envUrl)) {
+      return envUrl.replace(/\/+$/, '');
+    }
+    const rawHost = (forwardedHost || req.get('host') || 'localhost:3000').split(',')[0].trim();
+    const safeHost = /^[a-zA-Z0-9.-]+(?::\d+)?$/.test(rawHost) ? rawHost : 'localhost:3000';
+    const proto = req.get('x-forwarded-proto') === 'https' ? 'https' : req.protocol || 'http';
+    return `${proto}://${safeHost}`;
+  };
+
+  // Search crawler rules
+  app.get('/robots.txt', (req: Request, res: Response) => {
+    const base = resolvePublicBaseUrl(req);
+    res.type('text/plain').send(
+      [
+        'User-agent: *',
+        'Allow: /',
+        `Sitemap: ${base}/sitemap.xml`,
+        `Sitemap: ${base}/news-sitemap.xml`,
+      ].join('\n')
+    );
+  });
+
+  // Dynamic XML Sitemap for Search Engines
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
+    const base = resolvePublicBaseUrl(req);
+    const published = store.stories.filter(
+      (s) => s.workflowStage === 'Published' && s.humanVerified === true
+    );
+    const urls = [
+      `${base}/`,
+      ...published.slice(0, 100).map((s) => `${base}/?story=${encodeURIComponent(s.id)}`),
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${escapeXml(u)}</loc><changefreq>hourly</changefreq></url>`).join('\n')}
+</urlset>`;
+    res.type('application/xml').send(xml);
+  });
+
+  // Google News XML Sitemap
+  app.get('/news-sitemap.xml', (req: Request, res: Response) => {
+    const base = resolvePublicBaseUrl(req);
+    const published = store.stories.filter(
+      (s) => s.workflowStage === 'Published' && s.humanVerified === true
+    );
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+${published
+  .slice(0, 50)
+  .map((s) => {
+    const isoDate = /^\d{4}-\d{2}-\d{2}/.test(s.publishedAt)
+      ? s.publishedAt.slice(0, 10)
+      : new Date().toISOString().slice(0, 10);
+    return `  <url>
+    <loc>${escapeXml(`${base}/?story=${encodeURIComponent(s.id)}`)}</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Vikis Media House</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>${escapeXml(isoDate)}</news:publication_date>
+      <news:title>${escapeXml(s.title)}</news:title>
+    </news:news>
+  </url>`;
+  })
+  .join('\n')}
+</urlset>`;
+    res.type('application/xml').send(xml);
+  });
+
+  // Live RSS 2.0 Feed for Aggregators, MailerLite, Flipboard & Podcasts/Social Bots
+  app.get('/rss.xml', (req: Request, res: Response) => {
+    const base = resolvePublicBaseUrl(req);
+    const published = store.stories.filter(
+      (s) => s.workflowStage === 'Published' && s.humanVerified === true
+    );
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Vikis Media House — Trusted News. Global Perspective.</title>
+    <link>${escapeXml(base)}</link>
+    <description>Inform. Educate. Entertain. Verified Nigerian, African, and International News from Vikis Media House (Umuahia, Abia State, Nigeria).</description>
+    <language>en-ng</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${published
+  .slice(0, 40)
+  .map(
+    (s) => `    <item>
+      <title>${escapeXml(s.title)}</title>
+      <link>${escapeXml(s.wixUrl || `${base}/?story=${encodeURIComponent(s.id)}`)}</link>
+      <guid isPermaLink="false">${escapeXml(s.id)}</guid>
+      <category>${escapeXml(s.category)}</category>
+      <description>${escapeXml(s.deck)}</description>
+      <pubDate>${new Date().toUTCString()}</pubDate>
+    </item>`
+  )
+  .join('\n')}
+  </channel>
+</rss>`;
+    res.type('application/rss+xml').send(xml);
   });
 
   // Create story draft (never auto-published; human verification starts false)

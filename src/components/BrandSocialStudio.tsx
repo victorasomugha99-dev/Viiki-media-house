@@ -133,18 +133,91 @@ export const BrandSocialStudio: React.FC = () => {
           </h2>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
-          <button
-            onClick={() => downloadOfficialLogoPng(1024)}
+          <a
+            href="/src/assets/images/vikis_masthead_logo_1796552629209.jpg"
+            download="vikis-media-house-masthead-logo.jpg"
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#D4AF37] text-[#0B291D] rounded-md hover:bg-[#123D2A] hover:text-white transition-colors whitespace-nowrap"
           >
-            <Download className="w-4 h-4" /> Download 1024px Crest PNG
+            <Download className="w-4 h-4" /> Download Masthead Logo
+          </a>
+          <a
+            href="/src/assets/images/vikis_brand_emblem_1796552628740.jpg"
+            download="vikis-media-house-emblem-avatar.jpg"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#123D2A] text-white rounded-md hover:bg-[#0B291D] transition-colors whitespace-nowrap"
+          >
+            <Download className="w-4 h-4" /> Download Square Emblem
+          </a>
+          <button
+            onClick={() => downloadOfficialLogoPng(1024)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-neutral-300 bg-white text-neutral-800 rounded-md hover:bg-[#F4F6F4] transition-colors whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" /> 1024px Crest PNG
           </button>
           <button
             onClick={downloadSvgLogo}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#123D2A] text-white rounded-md hover:bg-[#0B291D] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-neutral-300 bg-white text-neutral-800 rounded-md hover:bg-[#F4F6F4] transition-colors whitespace-nowrap"
           >
-            <Download className="w-4 h-4" /> Download Vector SVG Logo
+            <Download className="w-3.5 h-3.5" /> Vector SVG
           </button>
+        </div>
+      </div>
+
+      {/* Official Generated Logo Suite */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-8 border border-neutral-200 rounded-lg overflow-hidden bg-white">
+          <div className="aspect-video bg-[#0B291D] overflow-hidden">
+            <img
+              src="/src/assets/images/vikis_masthead_logo_1796552629209.jpg"
+              alt="Vikis Media House Official Masthead Logo — Trusted News. Global Perspective."
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="p-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200">
+            <div>
+              <p className="text-sm font-editorial font-bold text-[#123D2A]">
+                Primary Horizontal Masthead Lockup
+              </p>
+              <p className="text-xs text-neutral-600">
+                Deep Green #0B291D · Forest Green #123D2A · Gold #D4AF37 — Designed for website headers, Vikis TV broadcast slates, and official media kits.
+              </p>
+            </div>
+            <a
+              href="/src/assets/images/vikis_masthead_logo_1796552629209.jpg"
+              download="vikis-media-house-masthead-logo.jpg"
+              className="text-xs font-semibold text-[#123D2A] hover:underline whitespace-nowrap shrink-0"
+            >
+              Save Image →
+            </a>
+          </div>
+        </div>
+
+        <div className="lg:col-span-4 border border-neutral-200 rounded-lg overflow-hidden bg-white flex flex-col justify-between">
+          <div className="aspect-square bg-[#0B291D] overflow-hidden">
+            <img
+              src="/src/assets/images/vikis_brand_emblem_1796552628740.jpg"
+              alt="Vikis Media House Square Global Meridian V Emblem"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="p-4 flex items-center justify-between gap-3 border-t border-neutral-200">
+            <div>
+              <p className="text-sm font-editorial font-bold text-[#123D2A]">
+                Global Meridian Crest (1:1)
+              </p>
+              <p className="text-xs text-neutral-600">
+                Avatar & watermark mark for social profiles and Vikis TV.
+              </p>
+            </div>
+            <a
+              href="/src/assets/images/vikis_brand_emblem_1796552628740.jpg"
+              download="vikis-media-house-emblem-avatar.jpg"
+              className="text-xs font-semibold text-[#123D2A] hover:underline whitespace-nowrap shrink-0"
+            >
+              Save →
+            </a>
+          </div>
         </div>
       </div>
 

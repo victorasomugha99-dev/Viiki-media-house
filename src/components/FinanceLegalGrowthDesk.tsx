@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { FinancialEntry } from '../types/vikis';
 import { DEPARTMENTS_18 } from '../data/vikisBlueprint';
+import { VikisTvStudio } from './VikisTvStudio';
 
 interface FinanceLegalGrowthDeskProps {
   section: 'org' | 'vikis-tv' | 'legal' | 'growth' | 'finance';
@@ -324,6 +325,8 @@ export const FinanceLegalGrowthDesk: React.FC<FinanceLegalGrowthDeskProps> = ({
             </div>
           </div>
         </div>
+
+        <VikisTvStudio onRefreshState={onRefreshState} />
       </div>
     );
   }

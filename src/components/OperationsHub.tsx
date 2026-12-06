@@ -14,15 +14,25 @@ import {
   LayoutDashboard,
   ArrowLeft,
   RefreshCw,
+  Mail,
+  Sparkles,
+  Link2,
 } from 'lucide-react';
 import type { PhaseItem, VikisStoreState } from '../types/vikis';
+import { BrandAssetsPanel } from './BrandAssetsPanel';
 import { BrandSocialStudio } from './BrandSocialStudio';
 import { NewsroomCmsDesk } from './NewsroomCmsDesk';
 import { RevenueAndSalesDesk } from './RevenueAndSalesDesk';
 import { FinanceLegalGrowthDesk } from './FinanceLegalGrowthDesk';
+import { WorkspaceDesk } from './WorkspaceDesk';
+import { DomainLaunchDesk } from './DomainLaunchDesk';
+import { BRAND_COLORS } from '../data/vikisBlueprint';
 
 export type OperationsTab =
   | 'overview'
+  | 'brand-assets'
+  | 'workspace'
+  | 'domain'
   | 'brand'
   | 'org'
   | 'newsroom'
@@ -41,6 +51,9 @@ interface OperationsHubProps {
 
 const NAV_ITEMS: Array<{ id: OperationsTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'overview', label: '8-Phase Build & Audit', icon: LayoutDashboard },
+  { id: 'brand-assets', label: 'Brand Assets', icon: Sparkles },
+  { id: 'workspace', label: 'Gmail & Google Docs', icon: Mail },
+  { id: 'domain', label: 'Domain & SEO Launch', icon: Link2 },
   { id: 'brand', label: 'Brand & Social Studio', icon: Palette },
   { id: 'org', label: 'Organisation & 18 Depts', icon: Building2 },
   { id: 'newsroom', label: 'Newsroom CMS & AI Desk', icon: Newspaper },
@@ -295,9 +308,67 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 </div>
               ))}
             </div>
+            {/* Brand Assets Quick Overview Strip */}
+            <div className="bg-white border border-neutral-200 rounded-lg p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-neutral-200 pb-4">
+                <div>
+                  <h2 className="text-lg font-editorial font-bold text-[#123D2A]">
+                    Brand Assets · Color Palette, Typography & Official Logos
+                  </h2>
+                  <p className="text-xs text-neutral-600 mt-0.5">
+                    Trusted News. Global Perspective. — Standardized brand system for all newsroom and social output.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab('brand-assets')}
+                  className="px-4 py-2 text-xs font-semibold bg-[#123D2A] text-white rounded-md hover:bg-[#0B291D] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Open Brand Assets Panel
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div className="lg:col-span-4 rounded-md overflow-hidden border border-neutral-200 bg-[#0B291D]">
+                  <img
+                    src="/src/assets/images/vikis_masthead_logo_1796552629209.jpg"
+                    alt="Vikis Media House Official Logo"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-32 object-cover"
+                  />
+                </div>
+                <div className="lg:col-span-8 space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    {BRAND_COLORS.map((c) => (
+                      <div
+                        key={c.hex}
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded border border-neutral-200 bg-[#F4F6F4] text-xs"
+                      >
+                        <span className={`w-4 h-4 rounded border border-neutral-300 ${c.swatchClass}`} />
+                        <span className="font-medium text-neutral-900">{c.name}</span>
+                        <span className="font-mono text-[11px] text-neutral-600">{c.hex}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-neutral-600">
+                    <strong>Typography Stack:</strong> <span className="font-editorial font-bold text-[#123D2A]">Playfair Display</span> (Mastheads & Headlines) · <span className="font-sans font-medium text-neutral-900">Plus Jakarta Sans</span> (Editorial Body & Social) · <span className="font-mono text-neutral-800">JetBrains Mono</span> (Ledgers & Timestamps)
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
+        {activeTab === 'brand-assets' && (
+          <BrandAssetsPanel onOpenSocialStudio={() => setActiveTab('brand')} />
+        )}
+        {activeTab === 'workspace' && (
+          <WorkspaceDesk
+            stories={store.stories}
+            subscribers={store.subscribers}
+            onRefreshState={onRefreshState}
+          />
+        )}
+        {activeTab === 'domain' && <DomainLaunchDesk />}
         {activeTab === 'brand' && <BrandSocialStudio />}
         {activeTab === 'org' && (
           <FinanceLegalGrowthDesk

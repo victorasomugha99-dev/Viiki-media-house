@@ -11,11 +11,113 @@ export interface DepartmentSpec {
 }
 
 export const BRAND_COLORS = [
-  { name: 'Forest Green', hex: '#123D2A', usage: 'Primary editorial authority, mastheads, primary buttons, broadcast studio panels' },
-  { name: 'Deep Green', hex: '#0B291D', usage: 'Dark broadcast headers, footer anchor, high-contrast night studio backgrounds' },
-  { name: 'Vikis Gold', hex: '#D4AF37', usage: 'Restrained accent rules, emblem crest, breaking-desk dividers, premium highlights' },
-  { name: 'Pure White', hex: '#FFFFFF', usage: 'Primary broadsheet reading canvas (60% visual weight) for maximum legibility' },
-  { name: 'Light Grey', hex: '#F4F6F4', usage: 'Structural surface tint, tables, archive rows, and subtle callout blocks' },
+  {
+    name: 'Forest Green',
+    hex: '#123D2A',
+    rgb: '18, 61, 42',
+    token: '--color-vikis-forest',
+    swatchClass: 'bg-[#123D2A]',
+    contrastNote: 'Pair with Pure White (#FFFFFF) or Vikis Gold (#D4AF37)',
+    usage: 'Primary editorial authority, mastheads, primary buttons, broadcast studio panels',
+  },
+  {
+    name: 'Deep Green',
+    hex: '#0B291D',
+    rgb: '11, 41, 29',
+    token: '--color-vikis-deep',
+    swatchClass: 'bg-[#0B291D]',
+    contrastNote: 'Pair with Pure White (#FFFFFF) & Gold (#D4AF37) rules',
+    usage: 'Dark broadcast headers, footer anchor, high-contrast night studio backgrounds',
+  },
+  {
+    name: 'Vikis Gold',
+    hex: '#D4AF37',
+    rgb: '212, 175, 55',
+    token: '--color-vikis-gold',
+    swatchClass: 'bg-[#D4AF37]',
+    contrastNote: 'Accent rules & crest on #0B291D / #123D2A; dark text #0B291D on gold buttons',
+    usage: 'Restrained accent rules, emblem crest, breaking-desk dividers, premium highlights',
+  },
+  {
+    name: 'Pure White',
+    hex: '#FFFFFF',
+    rgb: '255, 255, 255',
+    token: '--color-white',
+    swatchClass: 'bg-[#FFFFFF]',
+    contrastNote: 'Primary dark text (#111827) or Forest Green (#123D2A)',
+    usage: 'Primary broadsheet reading canvas (60% visual weight) for maximum legibility',
+  },
+  {
+    name: 'Light Grey',
+    hex: '#F4F6F4',
+    rgb: '244, 246, 244',
+    token: '--color-vikis-grey',
+    swatchClass: 'bg-[#F4F6F4]',
+    contrastNote: 'Pair with Forest Green (#123D2A) & Charcoal (#111827)',
+    usage: 'Structural surface tint, tables, archive rows, and subtle callout blocks',
+  },
+] as const;
+
+export const TYPOGRAPHY_GUIDELINES = [
+  {
+    id: 'display-serif',
+    role: 'Display & Broadsheet Serif',
+    family: 'Playfair Display',
+    fallback: 'Georgia, serif',
+    cssVar: '--font-serif',
+    className: 'font-editorial',
+    weights: '600 SemiBold · 700 Bold',
+    scale: 'H1: 36–48px / 1.15 · H2: 24–30px / 1.2 · Quote Card: 28–58px',
+    sample: 'Trusted News. Global Perspective.',
+    usage: 'Article headlines, masthead wordmark, Vikis TV lower-third show titles, quote cards, and executive letterheads.',
+  },
+  {
+    id: 'body-sans',
+    role: 'Editorial Body & UI Sans',
+    family: 'Plus Jakarta Sans',
+    fallback: 'system-ui, -apple-system, sans-serif',
+    cssVar: '--font-sans',
+    className: 'font-sans',
+    weights: '400 Regular · 500 Medium · 600 SemiBold · 700 Bold',
+    scale: 'Body: 15–17px / 1.75 · UI Nav & Kickers: 12–14px · Uppercase tracking: 0.08em',
+    sample: 'Independent Nigerian & international journalism delivered with verified primary sourcing.',
+    usage: 'Long-form news reports, navigation bars, social media captions, commercial proposals, and policy documents.',
+  },
+  {
+    id: 'data-mono',
+    role: 'Tabular Data & Broadcast Mono',
+    family: 'JetBrains Mono',
+    fallback: 'ui-monospace, SFMono-Regular, monospace',
+    cssVar: '--font-mono',
+    className: 'font-mono tabular-nums',
+    weights: '400 Regular · 500 Medium · 700 Bold',
+    scale: 'Metrics & Ledgers: 12–24px (tabular-nums) · Timestamps & Codes: 11–12px',
+    sample: 'NGN 180,000.00 · WAT 09:00 · 08120498966',
+    usage: 'Financial ledgers, NGN/USD rate cards, invoice line items, broadcast timecodes, and phone directories.',
+  },
+] as const;
+
+export const BRAND_LOGO_ASSETS = [
+  {
+    id: 'masthead-lockup',
+    title: 'Primary Horizontal Masthead Lockup',
+    format: '16:9 High-Resolution JPG',
+    src: '/src/assets/images/vikis_masthead_logo_1796552629209.jpg',
+    downloadName: 'vikis-media-house-masthead-logo.jpg',
+    placement: 'Website banners, YouTube channel art, Vikis TV title slates, press releases, and advertiser media kits.',
+    clearSpace: 'Maintain minimum padding equal to the height of the gold divider rule on all four sides.',
+    aspectClass: 'aspect-video',
+  },
+  {
+    id: 'global-emblem',
+    title: 'Global Meridian "V" Brand Emblem',
+    format: '1:1 Square JPG',
+    src: '/src/assets/images/vikis_brand_emblem_1796552628740.jpg',
+    downloadName: 'vikis-media-house-emblem-avatar.jpg',
+    placement: 'Social media avatars (X, Instagram, TikTok, YouTube, LinkedIn, WhatsApp), broadcast bug watermark, and favicons.',
+    clearSpace: 'Never crop inside the meridian arcs or overlay text directly over the interlocking V.',
+    aspectClass: 'aspect-square',
+  },
 ] as const;
 
 export const DEPARTMENTS_18: DepartmentSpec[] = [
