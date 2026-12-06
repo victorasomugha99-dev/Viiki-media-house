@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import express, { Request, Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -1135,6 +1136,8 @@ ${published
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(__dirname, 'dist');
+    const imagesPath = path.join(__dirname, 'src', 'assets', 'images');
+    app.use('/src/assets/images', express.static(imagesPath));
     app.use(express.static(distPath));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distPath, 'index.html'));

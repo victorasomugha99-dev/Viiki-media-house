@@ -98,8 +98,14 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Primary actions (keeps Operations accessible on mobile & narrow preview panes) */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              onClick={() => openOperations(mode === 'operations' ? opsTab : 'overview')}
+              className="md:hidden px-3 py-2 text-xs font-semibold text-[#123D2A] border border-[#123D2A]/30 rounded-md hover:bg-[#F4F6F4] transition-colors whitespace-nowrap shrink-0"
+            >
+              Operations
+            </button>
             <button
               onClick={scrollToSubscribe}
               className="px-4 py-2 text-xs font-semibold text-white bg-[#123D2A] rounded-md hover:bg-[#0B291D] transition-colors whitespace-nowrap shrink-0"

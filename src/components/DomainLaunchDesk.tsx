@@ -58,7 +58,8 @@ const FREE_DOMAIN_ROUTES = [
 export const DomainLaunchDesk: React.FC = () => {
   const [deployMode, setDeployMode] = useState<'worker' | 'pages'>('worker');
   const [pagesProject, setPagesProject] = useState('vikismediahouse');
-  const [targetDomain, setTargetDomain] = useState('vikismediahouse.pages.dev');
+  const [targetOrigin, setTargetOrigin] = useState(CLOUD_RUN_ORIGIN);
+  const [targetDomain, setTargetDomain] = useState('vikismediahouse.victorasomugha99.workers.dev');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [checks, setChecks] = useState<EndpointCheck[]>(INITIAL_CHECKS);
   const [checking, setChecking] = useState(false);
@@ -70,6 +71,10 @@ export const DomainLaunchDesk: React.FC = () => {
       .replace(/[^a-z0-9-]/g, '') || 'vikismediahouse';
   const pagesUrl = `https://${safeProjectSlug}.pages.dev`;
 
+  const cleanOrigin =
+    targetOrigin.trim().replace(/\/+$/, '') || CLOUD_RUN_ORIGIN;
+  const isPreviewOrigin = /ais-(?:dev|pre)-/i.test(cleanOrigin);
+
   const cleanDomain =
     targetDomain
       .trim()
@@ -79,7 +84,7 @@ export const DomainLaunchDesk: React.FC = () => {
 
   const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
 
-  const proxyFunctionCode = `const TARGET_ORIGIN = '${CLOUD_RUN_ORIGIN}';
+  const proxyFunctionCode = `const TARGET_ORIGIN = '${cleanOrigin}';
 
 export async function onRequest(context) {
   const { request } = context;
@@ -110,7 +115,7 @@ export async function onRequest(context) {
   });
 }`;
 
-  const workerProxyCode = `const TARGET_ORIGIN = '${CLOUD_RUN_ORIGIN}';
+  const workerProxyCode = `const TARGET_ORIGIN = '${cleanOrigin}';
 
 export default {
   async fetch(request) {
@@ -228,10 +233,10 @@ pages_build_output_dir = "public"`;
             <Cloud className="w-6 h-6 text-[#D4AF37] shrink-0 mt-0.5" />
             <div>
               <h3 className="text-lg font-editorial font-bold text-white">
-                Connect Cloudflare Pages Address to New Vikis Site
+                Connect Cloudflare Address to New Vikis Site
               </h3>
               <p className="text-xs text-neutral-300 mt-0.5">
-                Target Origin: <span className="font-mono text-[#D4AF37] break-all">{CLOUD_RUN_ORIGIN}</span>
+                Your Worker URL: <span className="font-mono text-[#D4AF37]">https://vikismediahouse.victorasomugha99.workers.dev</span>
               </p>
             </div>
           </div>
@@ -256,17 +261,6 @@ pages_build_output_dir = "public"`;
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setDeployMode('worker')}
-            className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
-              deployMode === 'worker'
-                ? 'bg-[#D4AF37] text-[#0B291D]'
-                : 'bg-[#123D2A] text-neutral-200 border border-white/15 hover:bg-white/10'
-            }`}
-          >
-            Fastest in Browser: Cloudflare Worker (*.workers.dev)
-          </button>
-          <button
-            type="button"
             onClick={() => setDeployMode('pages')}
             className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
               deployMode === 'pages'
@@ -274,13 +268,40 @@ pages_build_output_dir = "public"`;
                 : 'bg-[#123D2A] text-neutral-200 border border-white/15 hover:bg-white/10'
             }`}
           >
-            GitHub / CLI: Cloudflare Pages (*.pages.dev)
+            Cloudflare Pages (*.pages.dev)
+          </button>
+          <button
+            type="button"
+            onClick={() => setDeployMode('worker')}
+            className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
+              deployMode === 'worker'
+                ? 'bg-[#D4AF37] text-[#0B291D]'
+                : 'bg-[#123D2A] text-neutral-200 border border-white/15 hover:bg-white/10'
+            }`}
+          >
+            Alternative: Cloudflare Worker (*.workers.dev)
           </button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 space-y-3 text-xs">
             <label className="block font-semibold text-[#D4AF37]">
+              Public App Backend URL (Target Origin)
+            </label>
+            <input
+              type="url"
+              value={targetOrigin}
+              onChange={(e) => setTargetOrigin(e.target.value)}
+              placeholder="https://your-deployed-service.run.app"
+              className="w-full px-3 py-2 rounded bg-[#123D2A] border border-white/20 text-white font-mono text-[11px] focus:outline-none focus:border-[#D4AF37]"
+            />
+            {isPreviewOrigin && (
+              <p className="text-[11px] bg-amber-950/60 border border-amber-400/40 text-amber-200 p-2.5 rounded leading-relaxed">
+                Note: <code className="font-mono">ais-dev</code> / <code className="font-mono">ais-pre</code> preview links require AI Studio login cookies. Deploy via AI Studio&apos;s <strong>Deploy to Cloud Run</strong> button and paste that public <code className="font-mono">*.run.app</code> URL above so public visitors do not hit a Cookie Check screen.
+              </p>
+            )}
+
+            <label className="block font-semibold text-[#D4AF37] pt-1">
               Desired Cloudflare Subdomain Name
             </label>
             <div className="flex items-center gap-2">
@@ -323,16 +344,13 @@ pages_build_output_dir = "public"`;
             ) : (
               <ol className="list-decimal list-inside space-y-2 text-neutral-200 leading-relaxed pt-1">
                 <li>
-                  Open <strong>dash.cloudflare.com</strong> → <strong>Workers &amp; Pages</strong> → <strong>Create</strong> → <strong>Pages</strong> → <strong>Connect to Git</strong> (note: browser Direct Upload does not bundle <code className="bg-black/40 px-1 rounded">functions/</code>).
+                  On <strong>github.com</strong>, create a free repo (e.g. <code className="bg-black/40 px-1 rounded">vikismediahouse-pages</code>) and create 2 files in the browser: <code className="bg-black/40 px-1 rounded">functions/[[path]].js</code> (paste the code on the right) and <code className="bg-black/40 px-1 rounded">public/README.txt</code> (any text).
                 </li>
                 <li>
-                  Or deploy via Wrangler CLI from your project root (project name: <code className="bg-black/40 px-1 rounded">{safeProjectSlug}</code>):
-                  <code className="block mt-1 bg-black/40 p-2 rounded font-mono text-[11px] text-[#D4AF37]">
-                    npx wrangler pages deploy cloudflare-pages/public --project-name={safeProjectSlug}
-                  </code>
+                  In Cloudflare Dashboard, click <strong>Workers &amp; Pages</strong> → <strong>Create</strong> → <strong>Pages</strong> → <strong>Connect to Git</strong>, pick your repo, set project name to <code className="bg-black/40 px-1 rounded">{safeProjectSlug}</code>, leave Build command blank, set Build output directory to <code className="bg-black/40 px-1 rounded">public</code>, and click <strong>Save and Deploy</strong>.
                 </li>
                 <li>
-                  In <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>, add <code className="bg-black/40 px-1 rounded">{safeProjectSlug}.pages.dev</code> so Google Sign-In for Gmail &amp; Google Docs works there too.
+                  In <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>, add <code className="bg-black/40 px-1 rounded">{safeProjectSlug}.pages.dev</code> so Google Sign-In works on your live URL.
                 </li>
               </ol>
             )}
