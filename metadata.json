@@ -1,0 +1,6 @@
+{
+  "name": "Vikis Media House",
+  "description": "Trusted News. Global Perspective. Official digital newsroom, Vikis TV broadcast hub, and executive media operations platform for Vikis Media House.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
